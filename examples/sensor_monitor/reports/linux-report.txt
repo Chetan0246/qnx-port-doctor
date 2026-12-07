@@ -1,0 +1,89 @@
+qnx-port-doctor 0.1.0  target: QNX OS 8.0 (SDP 8.0)
+
+CMakeLists.txt
+  INFO    CMakeLists.txt:4:4  QPD065 Build only branches on Linux
+          if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+          -> QNX 8.0: Add a QNX branch: CMake sets CMAKE_SYSTEM_NAME to QNX (and the QNX variable) when you use a QNX toolchain file. Generate one with 'qnx-port-doctor scaffold'.
+             docs: https://cmake.org/cmake/help/latest/manual/cmake-toolchains.7.html
+  WARNING CMakeLists.txt:5:3  QPD060 -lrt is unnecessary on QNX
+          target_link_libraries(sensor_monitor PRIVATE pthread rt)
+          -> QNX 8.0: timer_create(), clock_gettime(), shm_open() and mq_open() are in QNX libc, which qcc links automatically. Remove -lrt for the QNX build (guard with if(NOT QNX)).
+             docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html
+  INFO    CMakeLists.txt:5:3  QPD062 -lpthread is folded into libc on QNX
+          target_link_libraries(sensor_monitor PRIVATE pthread rt)
+          -> QNX 8.0: pthread_create() lives in QNX libc; -lpthread is harmless to remove for QNX builds.
+             docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_create.html
+
+Makefile
+  INFO    Makefile:4:10  QPD062 -lpthread is folded into libc on QNX
+          LDLIBS = -lpthread -lrt
+  WARNING Makefile:4:20  QPD060 -lrt is unnecessary on QNX
+          LDLIBS = -lpthread -lrt
+
+sensor_monitor.c
+  ERROR   sensor_monitor.c:28:11  QPD001 epoll is Linux-only
+          #include <sys/epoll.h>
+          -> QNX 8.0: Use poll()/select() for plain fd multiplexing. To combine fds with QNX native messaging, arm each fd with ionotify() (the QNX counterpart of epoll), register the sigevent with MsgRegisterEvent(), and wait for pulses with MsgReceivePulse()/MsgReceive() on a channel.
+             docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+  ERROR   sensor_monitor.c:29:11  QPD003 eventfd is Linux-only
+          #include <sys/eventfd.h>
+          -> QNX 8.0: Wake a waiting thread with a pulse instead: MsgSendPulse(coid, prio, code, value) to a channel the waiter blocks on with MsgReceivePulse(). If the fd must stay pollable, use pipe2() + poll(), or a shim as the QNX Linux Porting Guide describes.
+             docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgsendpulse.html
+  ERROR   sensor_monitor.c:30:11  QPD013 prctl() is Linux-only
+          #include <sys/prctl.h>
+          -> QNX 8.0: Thread names: pthread_setname_np(0, name) (max _NTO_THREAD_NAME_MAX). Privileges: procmgr_ability(). Parent-death notification: procmgr_event_notify() or a channel the child watches.
+             docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_setname_np.html
+  ERROR   sensor_monitor.c:31:11  QPD004 signalfd is Linux-only
+          #include <sys/signalfd.h>
+          -> QNX 8.0: Block the signals and receive them synchronously in a dedicated thread with sigwaitinfo()/sigtimedwait(); forward them into your event loop with MsgSendPulse().
+             docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sigwaitinfo.html
+  ERROR   sensor_monitor.c:32:11  QPD002 timerfd is Linux-only
+          #include <sys/timerfd.h>
+          -> QNX 8.0: Create a POSIX timer that delivers a pulse: ChannelCreate() + ConnectAttach(..., _NTO_SIDE_CHANNEL, 0), SIGEV_PULSE_INIT(&ev, coid, prio, code, 0), timer_create(CLOCK_MONOTONIC, &ev, &id), timer_settime(), then MsgReceivePulse() in your loop. Timer events do not need MsgRegisterEvent().
+             docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html
+  ERROR   sensor_monitor.c:51:22  QPD030 Linux /proc file layout
+          FILE *fp = fopen("/proc/self/status", "r");
+          -> QNX 8.0: QNX's /proc (procnto) has one directory per pid containing as, cmdline, ctl, exefile, mappings, pmap and vmstat. Query a process with devctl() on /proc/<pid>/ctl, e.g. DCMD_PROC_INFO (procfs_info: thread count, CPU times) or DCMD_PROC_MAPINFO. QNX notes /proc is meant for debugging/inspection; on a target use 'pidin'.
+             docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/process_proc_filesystem.html
+  ERROR   sensor_monitor.c:66:22  QPD030 Linux /proc file layout
+          FILE *fp = fopen("/proc/loadavg", "r");
+  ERROR   sensor_monitor.c:79:5  QPD003 eventfd is Linux-only
+          eventfd_write(g_evfd, 1);
+  ERROR   sensor_monitor.c:88:5  QPD010 CPU affinity API is Linux-specific
+          cpu_set_t set;
+          -> QNX 8.0: QNX uses runmasks: ThreadCtl(_NTO_TCTL_RUNMASK, (void *)runmask) for the calling thread, _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT so child threads inherit it, and posix_spawnattr_setrunmask() for spawned processes. The mask must match a cluster defined by the system/startup program.
+             docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+  ERROR   sensor_monitor.c:89:5  QPD010 CPU affinity API is Linux-specific
+          CPU_ZERO(&set);
+  ERROR   sensor_monitor.c:90:5  QPD010 CPU affinity API is Linux-specific
+          CPU_SET(0, &set);
+  ERROR   sensor_monitor.c:91:9  QPD010 CPU affinity API is Linux-specific
+          if (sched_setaffinity(0, sizeof set, &set) != 0) perror("sched_setaffinity");
+  ERROR   sensor_monitor.c:92:11  QPD013 prctl() is Linux-only
+          prctl(PR_SET_NAME, "sensor-mon", 0, 0, 0);
+  ERROR   sensor_monitor.c:100:15  QPD004 signalfd is Linux-only
+          int sfd = signalfd(-1, &mask, SFD_CLOEXEC);
+  ERROR   sensor_monitor.c:103:15  QPD002 timerfd is Linux-only
+          int tfd = timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC);
+  ERROR   sensor_monitor.c:105:5  QPD002 timerfd is Linux-only
+          timerfd_settime(tfd, 0, &its, NULL);
+  ERROR   sensor_monitor.c:108:14  QPD003 eventfd is Linux-only
+          g_evfd = eventfd(0, EFD_CLOEXEC);
+  ERROR   sensor_monitor.c:110:28  QPD001 epoll is Linux-only
+          int ep = epoll_create1(EPOLL_CLOEXEC);
+  ERROR   sensor_monitor.c:111:5  QPD001 epoll is Linux-only
+          struct epoll_event ev = { .events = EPOLLIN };
+  ERROR   sensor_monitor.c:112:39  QPD001 epoll is Linux-only
+          ev.data.fd = tfd;   epoll_ctl(ep, EPOLL_CTL_ADD, tfd, &ev);
+  ERROR   sensor_monitor.c:113:39  QPD001 epoll is Linux-only
+          ev.data.fd = sfd;   epoll_ctl(ep, EPOLL_CTL_ADD, sfd, &ev);
+  ERROR   sensor_monitor.c:114:40  QPD001 epoll is Linux-only
+          ev.data.fd = g_evfd; epoll_ctl(ep, EPOLL_CTL_ADD, g_evfd, &ev);
+  ERROR   sensor_monitor.c:123:9  QPD001 epoll is Linux-only
+          struct epoll_event events[4];
+  ERROR   sensor_monitor.c:124:17  QPD001 epoll is Linux-only
+          int n = epoll_wait(ep, events, 4, -1);
+  ERROR   sensor_monitor.c:144:17  QPD003 eventfd is Linux-only
+          eventfd_read(g_evfd, &v);
+
+3 files scanned (1 source, 2 build) | 25 errors, 2 warnings, 3 info | QNX readiness 54/100

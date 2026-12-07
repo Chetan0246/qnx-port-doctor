@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(sensor_monitor C)
+add_executable(sensor_monitor sensor_monitor.c)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_link_libraries(sensor_monitor PRIVATE pthread rt)
+endif()

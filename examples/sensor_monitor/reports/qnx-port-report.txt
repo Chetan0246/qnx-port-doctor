@@ -1,0 +1,5 @@
+qnx-port-doctor 0.1.0  target: QNX OS 8.0 (SDP 8.0)
+
+No Linux-only constructs found. This code looks ready for qcc.
+
+1 files scanned (1 source, 0 build) | 0 errors, 0 warnings, 0 info | QNX readiness 100/100

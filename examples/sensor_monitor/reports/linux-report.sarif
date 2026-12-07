@@ -1,0 +1,1125 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "qnx-port-doctor",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/Chetan0246/qnx-port-doctor",
+          "rules": [
+            {
+              "id": "QPD001",
+              "name": "epollisLinux-only",
+              "shortDescription": {
+                "text": "epoll is Linux-only"
+              },
+              "fullDescription": {
+                "text": "QNX 8.0 equivalent: Use poll()/select() for plain fd multiplexing. To combine fds with QNX native messaging, arm each fd with ionotify() (the QNX counterpart of epoll), register the sigevent with MsgRegisterEvent(), and wait for pulses with MsgReceivePulse()/MsgReceive() on a channel."
+              },
+              "helpUri": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html",
+              "help": {
+                "text": "Use poll()/select() for plain fd multiplexing. To combine fds with QNX native messaging, arm each fd with ionotify() (the QNX counterpart of epoll), register the sigevent with MsgRegisterEvent(), and wait for pulses with MsgReceivePulse()/MsgReceive() on a channel.",
+                "markdown": "**QNX 8.0:** Use poll()/select() for plain fd multiplexing. To combine fds with QNX native messaging, arm each fd with ionotify() (the QNX counterpart of epoll), register the sigevent with MsgRegisterEvent(), and wait for pulses with MsgReceivePulse()/MsgReceive() on a channel.\n\nDocs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/poll.html, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgregisterevent.html, https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.qpg/topic/porting_Deep_analysis.html"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "qnx",
+                  "portability",
+                  "portability",
+                  "event-loop"
+                ],
+                "category": "event-loop"
+              }
+            },
+            {
+              "id": "QPD002",
+              "name": "timerfdisLinux-only",
+              "shortDescription": {
+                "text": "timerfd is Linux-only"
+              },
+              "fullDescription": {
+                "text": "QNX 8.0 equivalent: Create a POSIX timer that delivers a pulse: ChannelCreate() + ConnectAttach(..., _NTO_SIDE_CHANNEL, 0), SIGEV_PULSE_INIT(&ev, coid, prio, code, 0), timer_create(CLOCK_MONOTONIC, &ev, &id), timer_settime(), then MsgReceivePulse() in your loop. Timer events do not need MsgRegisterEvent()."
+              },
+              "helpUri": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html",
+              "help": {
+                "text": "Create a POSIX timer that delivers a pulse: ChannelCreate() + ConnectAttach(..., _NTO_SIDE_CHANNEL, 0), SIGEV_PULSE_INIT(&ev, coid, prio, code, 0), timer_create(CLOCK_MONOTONIC, &ev, &id), timer_settime(), then MsgReceivePulse() in your loop. Timer events do not need MsgRegisterEvent().",
+                "markdown": "**QNX 8.0:** Create a POSIX timer that delivers a pulse: ChannelCreate() + ConnectAttach(..., _NTO_SIDE_CHANNEL, 0), SIGEV_PULSE_INIT(&ev, coid, prio, code, 0), timer_create(CLOCK_MONOTONIC, &ev, &id), timer_settime(), then MsgReceivePulse() in your loop. Timer events do not need MsgRegisterEvent().\n\nDocs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sigevent.html, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/channelcreate.html, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgreceivepulse.html, https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.qpg/topic/sysarch_Create_shim.html"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "qnx",
+                  "portability",
+                  "portability",
+                  "real-time"
+                ],
+                "category": "timers"
+              }
+            },
+            {
+              "id": "QPD003",
+              "name": "eventfdisLinux-only",
+              "shortDescription": {
+                "text": "eventfd is Linux-only"
+              },
+              "fullDescription": {
+                "text": "QNX 8.0 equivalent: Wake a waiting thread with a pulse instead: MsgSendPulse(coid, prio, code, value) to a channel the waiter blocks on with MsgReceivePulse(). If the fd must stay pollable, use pipe2() + poll(), or a shim as the QNX Linux Porting Guide describes."
+              },
+              "helpUri": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgsendpulse.html",
+              "help": {
+                "text": "Wake a waiting thread with a pulse instead: MsgSendPulse(coid, prio, code, value) to a channel the waiter blocks on with MsgReceivePulse(). If the fd must stay pollable, use pipe2() + poll(), or a shim as the QNX Linux Porting Guide describes.",
+                "markdown": "**QNX 8.0:** Wake a waiting thread with a pulse instead: MsgSendPulse(coid, prio, code, value) to a channel the waiter blocks on with MsgReceivePulse(). If the fd must stay pollable, use pipe2() + poll(), or a shim as the QNX Linux Porting Guide describes.\n\nDocs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgsendpulse.html, https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.qpg/topic/sysarch_Create_shim.html, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pipe2.html"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "qnx",
+                  "portability",
+                  "portability",
+                  "ipc"
+                ],
+                "category": "event-loop"
+              }
+            },
+            {
+              "id": "QPD004",
+              "name": "signalfdisLinux-only",
+              "shortDescription": {
+                "text": "signalfd is Linux-only"
+              },
+              "fullDescription": {
+                "text": "QNX 8.0 equivalent: Block the signals and receive them synchronously in a dedicated thread with sigwaitinfo()/sigtimedwait(); forward them into your event loop with MsgSendPulse()."
+              },
+              "helpUri": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sigwaitinfo.html",
+              "help": {
+                "text": "Block the signals and receive them synchronously in a dedicated thread with sigwaitinfo()/sigtimedwait(); forward them into your event loop with MsgSendPulse().",
+                "markdown": "**QNX 8.0:** Block the signals and receive them synchronously in a dedicated thread with sigwaitinfo()/sigtimedwait(); forward them into your event loop with MsgSendPulse().\n\nDocs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sigwaitinfo.html, https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.qpg/topic/sysarch_Create_shim.html, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgsendpulse.html"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "qnx",
+                  "portability",
+                  "portability",
+                  "signals"
+                ],
+                "category": "signals"
+              }
+            },
+            {
+              "id": "QPD010",
+              "name": "CPUaffinityAPIisLinux-specific",
+              "shortDescription": {
+                "text": "CPU affinity API is Linux-specific"
+              },
+              "fullDescription": {
+                "text": "QNX 8.0 equivalent: QNX uses runmasks: ThreadCtl(_NTO_TCTL_RUNMASK, (void *)runmask) for the calling thread, _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT so child threads inherit it, and posix_spawnattr_setrunmask() for spawned processes. The mask must match a cluster defined by the system/startup program."
+              },
+              "helpUri": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html",
+              "help": {
+                "text": "QNX uses runmasks: ThreadCtl(_NTO_TCTL_RUNMASK, (void *)runmask) for the calling thread, _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT so child threads inherit it, and posix_spawnattr_setrunmask() for spawned processes. The mask must match a cluster defined by the system/startup program.",
+                "markdown": "**QNX 8.0:** QNX uses runmasks: ThreadCtl(_NTO_TCTL_RUNMASK, (void *)runmask) for the calling thread, _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT so child threads inherit it, and posix_spawnattr_setrunmask() for spawned processes. The mask must match a cluster defined by the system/startup program.\n\nDocs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/posix_spawnattr_setrunmask.html"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "qnx",
+                  "portability",
+                  "portability",
+                  "real-time"
+                ],
+                "category": "scheduling"
+              }
+            },
+            {
+              "id": "QPD013",
+              "name": "prctl()isLinux-only",
+              "shortDescription": {
+                "text": "prctl() is Linux-only"
+              },
+              "fullDescription": {
+                "text": "QNX 8.0 equivalent: Thread names: pthread_setname_np(0, name) (max _NTO_THREAD_NAME_MAX). Privileges: procmgr_ability(). Parent-death notification: procmgr_event_notify() or a channel the child watches."
+              },
+              "helpUri": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_setname_np.html",
+              "help": {
+                "text": "Thread names: pthread_setname_np(0, name) (max _NTO_THREAD_NAME_MAX). Privileges: procmgr_ability(). Parent-death notification: procmgr_event_notify() or a channel the child watches.",
+                "markdown": "**QNX 8.0:** Thread names: pthread_setname_np(0, name) (max _NTO_THREAD_NAME_MAX). Privileges: procmgr_ability(). Parent-death notification: procmgr_event_notify() or a channel the child watches.\n\nDocs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_setname_np.html, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/procmgr_ability.html, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/procmgr_event_notify.html"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "qnx",
+                  "portability",
+                  "portability"
+                ],
+                "category": "process"
+              }
+            },
+            {
+              "id": "QPD030",
+              "name": "Linuxprocfilelayout",
+              "shortDescription": {
+                "text": "Linux /proc file layout"
+              },
+              "fullDescription": {
+                "text": "QNX 8.0 equivalent: QNX's /proc (procnto) has one directory per pid containing as, cmdline, ctl, exefile, mappings, pmap and vmstat. Query a process with devctl() on /proc/<pid>/ctl, e.g. DCMD_PROC_INFO (procfs_info: thread count, CPU times) or DCMD_PROC_MAPINFO. QNX notes /proc is meant for debugging/inspection; on a target use 'pidin'."
+              },
+              "helpUri": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/process_proc_filesystem.html",
+              "help": {
+                "text": "QNX's /proc (procnto) has one directory per pid containing as, cmdline, ctl, exefile, mappings, pmap and vmstat. Query a process with devctl() on /proc/<pid>/ctl, e.g. DCMD_PROC_INFO (procfs_info: thread count, CPU times) or DCMD_PROC_MAPINFO. QNX notes /proc is meant for debugging/inspection; on a target use 'pidin'.",
+                "markdown": "**QNX 8.0:** QNX's /proc (procnto) has one directory per pid containing as, cmdline, ctl, exefile, mappings, pmap and vmstat. Query a process with devctl() on /proc/<pid>/ctl, e.g. DCMD_PROC_INFO (procfs_info: thread count, CPU times) or DCMD_PROC_MAPINFO. QNX notes /proc is meant for debugging/inspection; on a target use 'pidin'.\n\nDocs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/process_proc_filesystem.html, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/process_DCMD_PROC_INFO.html, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/p/pidin.html"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "qnx",
+                  "portability",
+                  "portability",
+                  "procfs"
+                ],
+                "category": "procfs"
+              }
+            },
+            {
+              "id": "QPD060",
+              "name": "-lrtisunnecessaryonQNX",
+              "shortDescription": {
+                "text": "-lrt is unnecessary on QNX"
+              },
+              "fullDescription": {
+                "text": "QNX 8.0 equivalent: timer_create(), clock_gettime(), shm_open() and mq_open() are in QNX libc, which qcc links automatically. Remove -lrt for the QNX build (guard with if(NOT QNX))."
+              },
+              "helpUri": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html",
+              "help": {
+                "text": "timer_create(), clock_gettime(), shm_open() and mq_open() are in QNX libc, which qcc links automatically. Remove -lrt for the QNX build (guard with if(NOT QNX)).",
+                "markdown": "**QNX 8.0:** timer_create(), clock_gettime(), shm_open() and mq_open() are in QNX libc, which qcc links automatically. Remove -lrt for the QNX build (guard with if(NOT QNX)).\n\nDocs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html, https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/shm_open.html"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "qnx",
+                  "portability",
+                  "build"
+                ],
+                "category": "build"
+              }
+            },
+            {
+              "id": "QPD062",
+              "name": "-lpthreadisfoldedintolibconQNX",
+              "shortDescription": {
+                "text": "-lpthread is folded into libc on QNX"
+              },
+              "fullDescription": {
+                "text": "QNX 8.0 equivalent: pthread_create() lives in QNX libc; -lpthread is harmless to remove for QNX builds."
+              },
+              "helpUri": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_create.html",
+              "help": {
+                "text": "pthread_create() lives in QNX libc; -lpthread is harmless to remove for QNX builds.",
+                "markdown": "**QNX 8.0:** pthread_create() lives in QNX libc; -lpthread is harmless to remove for QNX builds.\n\nDocs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pthread_create.html"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "qnx",
+                  "portability",
+                  "build"
+                ],
+                "category": "build"
+              }
+            },
+            {
+              "id": "QPD065",
+              "name": "BuildonlybranchesonLinux",
+              "shortDescription": {
+                "text": "Build only branches on Linux"
+              },
+              "fullDescription": {
+                "text": "QNX 8.0 equivalent: Add a QNX branch: CMake sets CMAKE_SYSTEM_NAME to QNX (and the QNX variable) when you use a QNX toolchain file. Generate one with 'qnx-port-doctor scaffold'."
+              },
+              "helpUri": "https://cmake.org/cmake/help/latest/manual/cmake-toolchains.7.html",
+              "help": {
+                "text": "Add a QNX branch: CMake sets CMAKE_SYSTEM_NAME to QNX (and the QNX variable) when you use a QNX toolchain file. Generate one with 'qnx-port-doctor scaffold'.",
+                "markdown": "**QNX 8.0:** Add a QNX branch: CMake sets CMAKE_SYSTEM_NAME to QNX (and the QNX variable) when you use a QNX toolchain file. Generate one with 'qnx-port-doctor scaffold'.\n\nDocs: https://cmake.org/cmake/help/latest/manual/cmake-toolchains.7.html"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "qnx",
+                  "portability",
+                  "build"
+                ],
+                "category": "build"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "QPD065",
+          "ruleIndex": 9,
+          "level": "note",
+          "message": {
+            "text": "Build only branches on Linux: `CMAKE_SYSTEM_NAME STREQUAL \"Linux`. QNX 8.0: Add a QNX branch: CMake sets CMAKE_SYSTEM_NAME to QNX (and the QNX variable) when you use a QNX toolchain file. Generate one with 'qnx-port-doctor scaffold'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/CMakeLists.txt",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD065:CMakeLists.txt:CMAKE_SYSTEM_NAME STREQUAL \"Linux"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD060",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "-lrt is unnecessary on QNX: `target_link_libraries(sensor_monitor PRIVATE pthread rt`. QNX 8.0: timer_create(), clock_gettime(), shm_open() and mq_open() are in QNX libc, which qcc links automatically. Remove -lrt for the QNX build (guard with if(NOT QNX))."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/CMakeLists.txt",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD060:CMakeLists.txt:target_link_libraries(sensor_monitor PRIVATE pthread rt"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD062",
+          "ruleIndex": 8,
+          "level": "note",
+          "message": {
+            "text": "-lpthread is folded into libc on QNX: `target_link_libraries(sensor_monitor PRIVATE pthread`. QNX 8.0: pthread_create() lives in QNX libc; -lpthread is harmless to remove for QNX builds."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/CMakeLists.txt",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 3
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD062:CMakeLists.txt:target_link_libraries(sensor_monitor PRIVATE pthread"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD062",
+          "ruleIndex": 8,
+          "level": "note",
+          "message": {
+            "text": "-lpthread is folded into libc on QNX: `-lpthread`. QNX 8.0: pthread_create() lives in QNX libc; -lpthread is harmless to remove for QNX builds."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/Makefile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 10
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD062:Makefile:-lpthread"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD060",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "-lrt is unnecessary on QNX: `-lrt`. QNX 8.0: timer_create(), clock_gettime(), shm_open() and mq_open() are in QNX libc, which qcc links automatically. Remove -lrt for the QNX build (guard with if(NOT QNX))."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/Makefile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 4,
+                  "startColumn": 20
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD060:Makefile:-lrt"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "epoll is Linux-only: `sys/epoll.h`. QNX 8.0: Use poll()/select() for plain fd multiplexing. To combine fds with QNX native messaging, arm each fd with ionotify() (the QNX counterpart of epoll), register the sigevent with MsgRegisterEvent(), and wait for pulses with MsgReceivePulse()/MsgReceive() on a channel."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 28,
+                  "startColumn": 11
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD001:sensor_monitor.c:sys/epoll.h"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD003",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "eventfd is Linux-only: `sys/eventfd.h`. QNX 8.0: Wake a waiting thread with a pulse instead: MsgSendPulse(coid, prio, code, value) to a channel the waiter blocks on with MsgReceivePulse(). If the fd must stay pollable, use pipe2() + poll(), or a shim as the QNX Linux Porting Guide describes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 29,
+                  "startColumn": 11
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD003:sensor_monitor.c:sys/eventfd.h"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD013",
+          "ruleIndex": 5,
+          "level": "error",
+          "message": {
+            "text": "prctl() is Linux-only: `sys/prctl.h`. QNX 8.0: Thread names: pthread_setname_np(0, name) (max _NTO_THREAD_NAME_MAX). Privileges: procmgr_ability(). Parent-death notification: procmgr_event_notify() or a channel the child watches."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 30,
+                  "startColumn": 11
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD013:sensor_monitor.c:sys/prctl.h"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD004",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "signalfd is Linux-only: `sys/signalfd.h`. QNX 8.0: Block the signals and receive them synchronously in a dedicated thread with sigwaitinfo()/sigtimedwait(); forward them into your event loop with MsgSendPulse()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 31,
+                  "startColumn": 11
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD004:sensor_monitor.c:sys/signalfd.h"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD002",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "timerfd is Linux-only: `sys/timerfd.h`. QNX 8.0: Create a POSIX timer that delivers a pulse: ChannelCreate() + ConnectAttach(..., _NTO_SIDE_CHANNEL, 0), SIGEV_PULSE_INIT(&ev, coid, prio, code, 0), timer_create(CLOCK_MONOTONIC, &ev, &id), timer_settime(), then MsgReceivePulse() in your loop. Timer events do not need MsgRegisterEvent()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 32,
+                  "startColumn": 11
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD002:sensor_monitor.c:sys/timerfd.h"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD030",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Linux /proc file layout: `/proc/self/status`. QNX 8.0: QNX's /proc (procnto) has one directory per pid containing as, cmdline, ctl, exefile, mappings, pmap and vmstat. Query a process with devctl() on /proc/<pid>/ctl, e.g. DCMD_PROC_INFO (procfs_info: thread count, CPU times) or DCMD_PROC_MAPINFO. QNX notes /proc is meant for debugging/inspection; on a target use 'pidin'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 51,
+                  "startColumn": 22
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD030:sensor_monitor.c:/proc/self/status"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD030",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Linux /proc file layout: `/proc/loadavg`. QNX 8.0: QNX's /proc (procnto) has one directory per pid containing as, cmdline, ctl, exefile, mappings, pmap and vmstat. Query a process with devctl() on /proc/<pid>/ctl, e.g. DCMD_PROC_INFO (procfs_info: thread count, CPU times) or DCMD_PROC_MAPINFO. QNX notes /proc is meant for debugging/inspection; on a target use 'pidin'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 66,
+                  "startColumn": 22
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD030:sensor_monitor.c:/proc/loadavg"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD003",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "eventfd is Linux-only: `eventfd_write`. QNX 8.0: Wake a waiting thread with a pulse instead: MsgSendPulse(coid, prio, code, value) to a channel the waiter blocks on with MsgReceivePulse(). If the fd must stay pollable, use pipe2() + poll(), or a shim as the QNX Linux Porting Guide describes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 79,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD003:sensor_monitor.c:eventfd_write"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD010",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "CPU affinity API is Linux-specific: `cpu_set_t`. QNX 8.0: QNX uses runmasks: ThreadCtl(_NTO_TCTL_RUNMASK, (void *)runmask) for the calling thread, _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT so child threads inherit it, and posix_spawnattr_setrunmask() for spawned processes. The mask must match a cluster defined by the system/startup program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 88,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD010:sensor_monitor.c:cpu_set_t"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD010",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "CPU affinity API is Linux-specific: `CPU_ZERO`. QNX 8.0: QNX uses runmasks: ThreadCtl(_NTO_TCTL_RUNMASK, (void *)runmask) for the calling thread, _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT so child threads inherit it, and posix_spawnattr_setrunmask() for spawned processes. The mask must match a cluster defined by the system/startup program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 89,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD010:sensor_monitor.c:CPU_ZERO"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD010",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "CPU affinity API is Linux-specific: `CPU_SET`. QNX 8.0: QNX uses runmasks: ThreadCtl(_NTO_TCTL_RUNMASK, (void *)runmask) for the calling thread, _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT so child threads inherit it, and posix_spawnattr_setrunmask() for spawned processes. The mask must match a cluster defined by the system/startup program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 90,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD010:sensor_monitor.c:CPU_SET"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD010",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "CPU affinity API is Linux-specific: `sched_setaffinity`. QNX 8.0: QNX uses runmasks: ThreadCtl(_NTO_TCTL_RUNMASK, (void *)runmask) for the calling thread, _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT so child threads inherit it, and posix_spawnattr_setrunmask() for spawned processes. The mask must match a cluster defined by the system/startup program."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 91,
+                  "startColumn": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD010:sensor_monitor.c:sched_setaffinity"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD013",
+          "ruleIndex": 5,
+          "level": "error",
+          "message": {
+            "text": "prctl() is Linux-only: `PR_SET_NAME`. QNX 8.0: Thread names: pthread_setname_np(0, name) (max _NTO_THREAD_NAME_MAX). Privileges: procmgr_ability(). Parent-death notification: procmgr_event_notify() or a channel the child watches."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 92,
+                  "startColumn": 11
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD013:sensor_monitor.c:PR_SET_NAME"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD004",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "signalfd is Linux-only: `signalfd`. QNX 8.0: Block the signals and receive them synchronously in a dedicated thread with sigwaitinfo()/sigtimedwait(); forward them into your event loop with MsgSendPulse()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 100,
+                  "startColumn": 15
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD004:sensor_monitor.c:signalfd"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD002",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "timerfd is Linux-only: `timerfd_create`. QNX 8.0: Create a POSIX timer that delivers a pulse: ChannelCreate() + ConnectAttach(..., _NTO_SIDE_CHANNEL, 0), SIGEV_PULSE_INIT(&ev, coid, prio, code, 0), timer_create(CLOCK_MONOTONIC, &ev, &id), timer_settime(), then MsgReceivePulse() in your loop. Timer events do not need MsgRegisterEvent()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 103,
+                  "startColumn": 15
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD002:sensor_monitor.c:timerfd_create"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD002",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "timerfd is Linux-only: `timerfd_settime`. QNX 8.0: Create a POSIX timer that delivers a pulse: ChannelCreate() + ConnectAttach(..., _NTO_SIDE_CHANNEL, 0), SIGEV_PULSE_INIT(&ev, coid, prio, code, 0), timer_create(CLOCK_MONOTONIC, &ev, &id), timer_settime(), then MsgReceivePulse() in your loop. Timer events do not need MsgRegisterEvent()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 105,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD002:sensor_monitor.c:timerfd_settime"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD003",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "eventfd is Linux-only: `eventfd`. QNX 8.0: Wake a waiting thread with a pulse instead: MsgSendPulse(coid, prio, code, value) to a channel the waiter blocks on with MsgReceivePulse(). If the fd must stay pollable, use pipe2() + poll(), or a shim as the QNX Linux Porting Guide describes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 108,
+                  "startColumn": 14
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD003:sensor_monitor.c:eventfd"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "epoll is Linux-only: `EPOLL_CLOEXEC`. QNX 8.0: Use poll()/select() for plain fd multiplexing. To combine fds with QNX native messaging, arm each fd with ionotify() (the QNX counterpart of epoll), register the sigevent with MsgRegisterEvent(), and wait for pulses with MsgReceivePulse()/MsgReceive() on a channel."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 110,
+                  "startColumn": 28
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD001:sensor_monitor.c:EPOLL_CLOEXEC"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "epoll is Linux-only: `struct epoll_event`. QNX 8.0: Use poll()/select() for plain fd multiplexing. To combine fds with QNX native messaging, arm each fd with ionotify() (the QNX counterpart of epoll), register the sigevent with MsgRegisterEvent(), and wait for pulses with MsgReceivePulse()/MsgReceive() on a channel."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 111,
+                  "startColumn": 5
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD001:sensor_monitor.c:struct epoll_event"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "epoll is Linux-only: `EPOLL_CTL_ADD`. QNX 8.0: Use poll()/select() for plain fd multiplexing. To combine fds with QNX native messaging, arm each fd with ionotify() (the QNX counterpart of epoll), register the sigevent with MsgRegisterEvent(), and wait for pulses with MsgReceivePulse()/MsgReceive() on a channel."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 112,
+                  "startColumn": 39
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD001:sensor_monitor.c:EPOLL_CTL_ADD"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "epoll is Linux-only: `EPOLL_CTL_ADD`. QNX 8.0: Use poll()/select() for plain fd multiplexing. To combine fds with QNX native messaging, arm each fd with ionotify() (the QNX counterpart of epoll), register the sigevent with MsgRegisterEvent(), and wait for pulses with MsgReceivePulse()/MsgReceive() on a channel."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 113,
+                  "startColumn": 39
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD001:sensor_monitor.c:EPOLL_CTL_ADD"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "epoll is Linux-only: `EPOLL_CTL_ADD`. QNX 8.0: Use poll()/select() for plain fd multiplexing. To combine fds with QNX native messaging, arm each fd with ionotify() (the QNX counterpart of epoll), register the sigevent with MsgRegisterEvent(), and wait for pulses with MsgReceivePulse()/MsgReceive() on a channel."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 114,
+                  "startColumn": 40
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD001:sensor_monitor.c:EPOLL_CTL_ADD"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "epoll is Linux-only: `struct epoll_event`. QNX 8.0: Use poll()/select() for plain fd multiplexing. To combine fds with QNX native messaging, arm each fd with ionotify() (the QNX counterpart of epoll), register the sigevent with MsgRegisterEvent(), and wait for pulses with MsgReceivePulse()/MsgReceive() on a channel."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 123,
+                  "startColumn": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD001:sensor_monitor.c:struct epoll_event"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "epoll is Linux-only: `epoll_wait`. QNX 8.0: Use poll()/select() for plain fd multiplexing. To combine fds with QNX native messaging, arm each fd with ionotify() (the QNX counterpart of epoll), register the sigevent with MsgRegisterEvent(), and wait for pulses with MsgReceivePulse()/MsgReceive() on a channel."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 124,
+                  "startColumn": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD001:sensor_monitor.c:epoll_wait"
+          },
+          "properties": {
+            "guarded": false
+          }
+        },
+        {
+          "ruleId": "QPD003",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "eventfd is Linux-only: `eventfd_read`. QNX 8.0: Wake a waiting thread with a pulse instead: MsgSendPulse(coid, prio, code, value) to a channel the waiter blocks on with MsgReceivePulse(). If the fd must stay pollable, use pipe2() + poll(), or a shim as the QNX Linux Porting Guide describes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/sensor_monitor/linux/sensor_monitor.c",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 144,
+                  "startColumn": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "qpd/v1": "QPD003:sensor_monitor.c:eventfd_read"
+          },
+          "properties": {
+            "guarded": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qnx-port-doctor"
+version = "0.1.0"
+description = "Find Linux-only APIs in C/C++ code, map them to QNX OS 8.0 equivalents, and scaffold a qcc build."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Chetan Moorthy" }]
+requires-python = ">=3.9"
+keywords = ["qnx", "porting", "embedded", "rtos", "static-analysis", "sarif", "qcc"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: Apache Software License",
+  "Topic :: Software Development :: Embedded Systems",
+  "Topic :: Software Development :: Quality Assurance",
+  "Environment :: Console",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+qnx-port-doctor = "qnx_port_doctor.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Chetan0246/qnx-port-doctor"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

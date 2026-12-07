@@ -1,0 +1,27 @@
+name: "QNX Port Doctor"
+description: "Scan C/C++ code for Linux-only APIs that block a QNX OS 8.0 port; emit SARIF for code scanning."
+author: "Chetan Moorthy"
+branding:
+  icon: "cpu"
+  color: "red"
+inputs:
+  path:
+    description: "Directory to scan"
+    default: "."
+  fail-on:
+    description: "error | warning | info | never"
+    default: "error"
+  sarif:
+    description: "Where to write the SARIF report"
+    default: "qnx-port-doctor.sarif"
+runs:
+  using: "composite"
+  steps:
+    - shell: bash
+      run: pip install "${{ github.action_path }}"
+    - shell: bash
+      run: qnx-port-doctor scan "${{ inputs.path }}" -f sarif -o "${{ inputs.sarif }}" --fail-on never
+    - shell: bash
+      run: qnx-port-doctor scan "${{ inputs.path }}" -f md --fail-on never >> "$GITHUB_STEP_SUMMARY"
+    - shell: bash
+      run: qnx-port-doctor scan "${{ inputs.path }}" --fail-on "${{ inputs.fail-on }}" --no-color

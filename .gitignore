@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+/build/
+build-qnx-*/
+dist/
+*.o
+examples/sensor_monitor/linux/sensor_monitor
