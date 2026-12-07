@@ -93,10 +93,11 @@ QNX SDP 8.0 needs an **x86_64 Linux or Windows host** (it doesn't support macOS 
    ```bash
    sudo apt install qemu-system-x86 qemu-system-arm     # QEMU on the host
    mkdir -p ~/qnxvm && cd ~/qnxvm
-   mkqnximage --type=qemu --arch=x86_64 --run            # or --arch=aarch64le
+   mkqnximage --type=qemu --arch=x86_64 --ssh-ident=$HOME/.ssh/id_ed25519.pub --clean --build
+   mkqnximage --run                                      # or --arch=aarch64le
    # in another shell, once it has booted:
    cd ~/qnxvm && mkqnximage --getip                      # prints the VM's IP
-   ssh root@$(mkqnximage --getip)                        # password: root
+   ssh root@$(mkqnximage --getip)                        # uses your SSH key (or password: root)
    ```
    Images built by `mkqnximage` have the users `root`, `qnxuser` and `user1`–`user6`, and each password is the same as the user name. Stop the VM with `mkqnximage --stop`. If networking doesn't come up, run `mkqnximage --help=brief` and see the QNX Everywhere docs (<https://www.qnx.com/developers/docs/qnxeverywhere/index.html>).
 5. **Run the demo:**
@@ -112,13 +113,16 @@ QNX SDP 8.0 needs an **x86_64 Linux or Windows host** (it doesn't support macOS 
    qnx-port-doctor scaffold examples/sensor_monitor --out examples/sensor_monitor/qnx-build \
        --name sensor_monitor_qnx --sources qnx/sensor_monitor_qnx.c \
        --scan examples/sensor_monitor/linux --libs slog2                # 3. scaffold
-   qcc -Vgcc_ntox86_64 -Wall -o sensor_monitor_qnx \
+   mkdir -p out
+   qcc -Vgcc_ntox86_64 -Wall -o out/sensor_monitor_qnx.x86_64 \
        examples/sensor_monitor/qnx/sensor_monitor_qnx.c -l slog2        # 4. build (or build-qnx.sh / make)
-   scp sensor_monitor_qnx root@$(cd ~/qnxvm && mkqnximage --getip):/tmp/
+   scp out/sensor_monitor_qnx.x86_64 root@$(cd ~/qnxvm && mkqnximage --getip):/tmp/sensor_monitor_qnx
    ssh root@<ip> /tmp/sensor_monitor_qnx 20                             # 5. run on QEMU
-   ssh root@<ip> slog2info | tail                                       #    see the slog2 buffer
-   ssh root@<ip> pidin -p sensor_monitor_qnx                            #    threads: sensor-mon, sig-forward, calibrator
+   ssh root@<ip> slog2info -b sensor_monitor_qnx | tail                 #    see the slog2 buffer
+   ssh root@<ip> pidin -p sensor_monitor_qnx threads                    #    threads: sensor-mon, sig-forward, calibrator
    ```
+
+   Captured run output from QNX SDP 8.0 and QNX OS 8.0 on QEMU is in [docs/qnx-run-log.txt](docs/qnx-run-log.txt).
 
 **Build environment for the demo:** QNX SDP 8.0 · toolchain `qcc`/`q++` (GCC 12 in SDP 8.0) with targets `gcc_ntox86_64` and `gcc_ntoaarch64le` · target: QNX OS 8.0 on a QEMU VM made by `mkqnximage --type=qemu` (x86_64 or aarch64le).
 

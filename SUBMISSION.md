@@ -4,7 +4,7 @@
 - **Entrant:** Chetan Moorthy (solo)
 - **Repository:** https://github.com/Chetan0246/qnx-port-doctor (Apache-2.0)
 - **Video:** https://youtu.be/REPLACE_ME (public, under 3:00)
-- **QNX version / target / toolchain:** QNX SDP 8.0 (QNX OS 8.0) · QEMU VM created with `mkqnximage --type=qemu` (x86_64; aarch64le also built) · `qcc`/`q++` (GCC 12) with targets `gcc_ntox86_64` and `gcc_ntoaarch64le`
+- **QNX version / target / toolchain:** QNX SDP 8.0 (QNX OS 8.0, `x86pc x86_64`) · QEMU VM created with `mkqnximage --type=qemu --arch=x86_64` (x86_64 built and executed on QEMU; aarch64le also cross-compiled) · `qcc`/`q++` (GCC 12.2.0) with targets `gcc_ntox86_64` and `gcc_ntoaarch64le`
 - **New work:** created from scratch during the Submission Period (November 2026).
 
 ## Description (200 words)
@@ -34,10 +34,10 @@ The demo takes a real Linux daemon from scan to report to scaffold, hand-ports i
 **Host tool output that exists only for QNX 8.0**
 - `src/qnx_port_doctor/rules.py`: 45 rules, each mapping a Linux construct to its QNX 8.0 API with a link to the 8.0 docs page (e.g. `QPD002` timerfd → `timer_create` + `SIGEV_PULSE_INIT` + `MsgReceivePulse`; `QPD010` affinity → `ThreadCtl(_NTO_TCTL_RUNMASK)`; `QPD005` inotify → libfsnotify + fsevmgr; `QPD030` /proc → `devctl(DCMD_PROC_INFO)`).
 - `src/qnx_port_doctor/scaffold.py`: `toolchain_file()`, `common_mk()`, `generate()` write the QNX qcc toolchains and the QNX recursive-make tree. `scanner.py: ScanResult.libs_needed()` adds QNX libraries (`fsnotify`, `slog2`).
-- Sample output: `examples/sensor_monitor/reports/linux-report.{txt,html,md,sarif,json}` (25 errors, readiness 54/100) and `qnx-port-report.txt` (the port: 0 findings, 100/100).
+- Sample output: `examples/sensor_monitor/reports/linux-report.{txt,html,md,sarif,json}` (25 errors, 2 warnings, 3 info, readiness 54/100), `qnx-port-report.txt` (the port: 0 findings, 100/100), and `docs/qnx-run-log.txt` (full terminal transcript from QNX SDP 8.0 build, CMake/make builds, QEMU run, `pidin`, `slog2info`, and `uname -a`).
 - `docs/VERIFICATION.md` lists the QNX 8.0 doc page behind every mapping.
 
-**Build and run** (full steps in README.md): `source ~/qnx800/qnxsdp-env.sh` → `qcc -Vgcc_ntox86_64 -Wall -o sensor_monitor_qnx examples/sensor_monitor/qnx/sensor_monitor_qnx.c -l slog2` → `mkqnximage --type=qemu --arch=x86_64 --run` → `scp` to `root@$(mkqnximage --getip):/tmp/` → `ssh root@<ip> /tmp/sensor_monitor_qnx 20`. Or run `./demo.sh`.
+**Build and run** (full steps in README.md): `source ~/qnx800/qnxsdp-env.sh` → `qcc -Vgcc_ntox86_64 -Wall -o out/sensor_monitor_qnx.x86_64 examples/sensor_monitor/qnx/sensor_monitor_qnx.c -l slog2` → `mkqnximage --type=qemu --arch=x86_64 --ssh-ident=$HOME/.ssh/id_ed25519.pub --clean --build && mkqnximage --run` → `scp out/sensor_monitor_qnx.x86_64 root@$(mkqnximage --getip):/tmp/sensor_monitor_qnx` → `ssh root@<ip> /tmp/sensor_monitor_qnx 20`. Or run `./demo.sh`.
 
 ## Video script (target 2:45)
 
@@ -51,7 +51,7 @@ The demo takes a real Linux daemon from scan to report to scaffold, hand-ports i
 | 1:20–1:40 | `qnx-port-doctor scaffold ...`, then the tree of `qnx-build/`, and the toolchain file with `gcc_ntoaarch64le` highlighted | "Next it generates the QNX build: CMake toolchains for qcc on aarch64le and x86_64, a QNX recursive-make tree, deploy scripts for QEMU, and a porting to-do list." |
 | 1:40–2:00 | Split screen: Linux file vs `qnx/sensor_monitor_qnx.c`, highlighting ChannelCreate, SIGEV_PULSE_INIT, MsgReceivePulse, ThreadCtl, devctl | "Following the report, I ported the daemon to native QNX. One channel replaces the epoll set, a POSIX timer delivers pulses, signals and worker threads wake the loop with MsgSendPulse, and health stats come from devctl on /proc." |
 | 2:00–2:15 | `source ~/qnx800/qnxsdp-env.sh`; `qcc -Vgcc_ntox86_64 ...` and the aarch64le build; `file` output; re-scan of the port showing 0 findings, 100/100 | "Build with qcc for both architectures, and the doctor gives the port a clean bill of health." |
-| 2:15–2:35 | QEMU window from `mkqnximage --run`; `deploy-qemu.sh` copies the binary; ticks printing on QNX; `pidin -p sensor_monitor_qnx` shows the named threads; `slog2info` shows the log | "And here it is running on QNX OS 8.0 in QEMU: 100-millisecond ticks from timer pulses, named threads in pidin, and logs in slog2." |
+| 2:15–2:35 | QEMU window from `mkqnximage --run`; `deploy-qemu.sh` copies the binary; ticks printing on QNX; `pidin -p sensor_monitor_qnx threads` shows the named threads; `slog2info -b sensor_monitor_qnx` shows the log | "And here it is running on QNX OS 8.0 in QEMU: 100-millisecond ticks from timer pulses, named threads in pidin, and logs in slog2." |
 | 2:35–2:45 | Closing card: repo URL, "pip install", "Apache-2.0" | "qnx-port-doctor: see the whole port before you start it. Open source, and ready for your CI." |
 
 Recording tips: record at 1080p, put the terminal font at 18pt or larger, and use only royalty-free or no music (the rules ban copyrighted material). Keep the final cut under 3:00.

@@ -7,4 +7,5 @@ __pycache__/
 build-qnx-*/
 dist/
 *.o
+out/
 examples/sensor_monitor/linux/sensor_monitor

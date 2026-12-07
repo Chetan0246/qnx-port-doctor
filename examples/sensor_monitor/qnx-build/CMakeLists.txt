@@ -7,7 +7,7 @@ add_executable(sensor_monitor_qnx
 )
 target_compile_options(sensor_monitor_qnx PRIVATE -Wall -Wextra)
 
-if(QNX)
+if(QNX OR QNXNTO)
   target_link_libraries(sensor_monitor_qnx PRIVATE slog2)
 endif()
 

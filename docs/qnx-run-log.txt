@@ -1,0 +1,199 @@
+=== 1. pytest ===
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- /home/chetan/qnx-port-doctor/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/chetan/qnx-port-doctor
+configfile: pyproject.toml
+testpaths: tests
+collecting ... collected 28 items
+
+tests/test_outputs.py::test_text_report PASSED                           [  3%]
+tests/test_outputs.py::test_json_report PASSED                           [  7%]
+tests/test_outputs.py::test_sarif_report PASSED                          [ 10%]
+tests/test_outputs.py::test_markdown_and_html PASSED                     [ 14%]
+tests/test_outputs.py::test_html_escapes PASSED                          [ 17%]
+tests/test_outputs.py::test_scaffold_files PASSED                        [ 21%]
+tests/test_outputs.py::test_scaffold_rejects_unknown_arch PASSED         [ 25%]
+tests/test_outputs.py::test_scaffold_keep_does_not_overwrite PASSED      [ 28%]
+tests/test_outputs.py::test_cli_exit_codes PASSED                        [ 32%]
+tests/test_outputs.py::test_cli_outputs PASSED                           [ 35%]
+tests/test_outputs.py::test_cli_ci_workflow PASSED                       [ 39%]
+tests/test_outputs.py::test_cli_scaffold PASSED                          [ 42%]
+tests/test_scanner.py::test_rule_ids_unique_and_well_formed PASSED       [ 46%]
+tests/test_scanner.py::test_rule_patterns_compile PASSED                 [ 50%]
+tests/test_scanner.py::test_doc_urls_target_qnx_80 PASSED                [ 53%]
+tests/test_scanner.py::test_strip_c_removes_comments_keeps_strings_and_positions PASSED [ 57%]
+tests/test_scanner.py::test_strip_c_raw_string_and_digit_separator PASSED [ 60%]
+tests/test_scanner.py::test_guard_tracker PASSED                         [ 64%]
+tests/test_scanner.py::test_linux_sample_findings PASSED                 [ 67%]
+tests/test_scanner.py::test_qnx_port_is_clean PASSED                     [ 71%]
+tests/test_scanner.py::test_guarded_code_is_downgraded PASSED            [ 75%]
+tests/test_scanner.py::test_hide_guarded PASSED                          [ 78%]
+tests/test_scanner.py::test_tricky_cpp PASSED                            [ 82%]
+tests/test_scanner.py::test_inotify_sysfs_ioctl PASSED                   [ 85%]
+tests/test_scanner.py::test_build_file_rules PASSED                      [ 89%]
+tests/test_scanner.py::test_min_severity_and_rule_filter PASSED          [ 92%]
+tests/test_scanner.py::test_excludes PASSED                              [ 96%]
+tests/test_scanner.py::test_declarations_are_not_calls PASSED            [100%]
+
+============================== 28 passed in 0.18s ==============================
+
+=== 2. QNX SDP 8.0 environment ===
+QNX_HOST=/home/chetan/qnx800/host/linux/x86_64
+QNX_TARGET=/home/chetan/qnx800/target/qnx
+MAKEFLAGS=-I/home/chetan/qnx800/target/qnx/usr/include
+QNX_HOST=/home/chetan/qnx800/host/linux/x86_64
+QNX_TARGET=/home/chetan/qnx800/target/qnx
+/home/chetan/qnx800/host/linux/x86_64/usr/bin/qcc
+cc: targets available in /home/chetan/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntox86_64_cxx
+	12.2.0,gcc_ntoaarch64le
+	12.2.0,gcc_ntox86_64_gpp
+	12.2.0,gcc_ntox86_64	(default)
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntoaarch64le_gpp
+
+=== 3. Direct qcc builds (x86_64 and aarch64le) ===
+out/sensor_monitor_qnx.x86_64:    ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=6c34b42239542731cd3322fd0b65c580, with debug_info, not stripped
+out/sensor_monitor_qnx.aarch64le: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=fc01ede02f3042f3491e33fab0e5635e, with debug_info, not stripped
+
+=== 4. CMake toolchain builds ===
+==> QNX 8.0 / aarch64le
+-- The C compiler identification is QCC 12.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /home/chetan/qnx800/host/linux/x86_64/usr/bin/qcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/chetan/qnx-port-doctor/examples/sensor_monitor/build-qnx-aarch64le
+[ 50%] Building C object CMakeFiles/sensor_monitor_qnx.dir/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx/sensor_monitor_qnx.c.o
+[100%] Linking C executable sensor_monitor_qnx
+[100%] Built target sensor_monitor_qnx
+/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/../build-qnx-aarch64le/sensor_monitor_qnx: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=1f467d70bde0c0477cd7af278ee2d51d, with debug_info, not stripped
+==> QNX 8.0 / x86_64
+-- The C compiler identification is QCC 12.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /home/chetan/qnx800/host/linux/x86_64/usr/bin/qcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/chetan/qnx-port-doctor/examples/sensor_monitor/build-qnx-x86_64
+[ 50%] Building C object CMakeFiles/sensor_monitor_qnx.dir/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx/sensor_monitor_qnx.c.o
+[100%] Linking C executable sensor_monitor_qnx
+[100%] Built target sensor_monitor_qnx
+/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/../build-qnx-x86_64/sensor_monitor_qnx: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=d709c3a555c9f3064da0889dbfe04fde, with debug_info, not stripped
+
+=== 5. QNX recursive make build ===
+make: Entering directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build'
+make  -Cnto -fMakefile clean
+make[1]: Entering directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto'
+make  -Caarch64 -fMakefile clean 
+make[2]: Entering directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/aarch64'
+make -j 1 -Co.le -fMakefile clean
+make[3]: Entering directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/aarch64/o.le'
+which: no x86_64-unknown-linux-gnu-gcc in (/home/chetan/qnx800/host/linux/x86_64/usr/bin:/home/chetan/qnx800/host/common/bin:/home/chetan/.gemini/antigravity-cli/bin:/home/chetan/.local/bin:/home/chetan/.opencode/bin:/usr/lib/jvm/java-25-openjdk/bin:/home/chetan/.openfang/bin:/home/chetan/.local/bin:/home/chetan/.qwenpaw/bin:/home/chetan/placement_prep/01_DSA:/home/chetan/.cargo/bin:/home/chetan/.local/bin:/home/chetan/.npm-global/bin:/home/chetan/.local/bin:/home/chetan/.local/bin:/home/chetan/.opencode/bin:/usr/lib/jvm/java-25-openjdk/bin:/home/chetan/.openfang/bin:/home/chetan/.local/bin:/home/chetan/.qwenpaw/bin:/home/chetan/.local/share/pnpm/bin:/home/chetan/.sdkman/candidates/maven/current/bin:/home/chetan/.sdkman/candidates/gradle/current/bin:/home/chetan/placement_prep/01_DSA:/home/chetan/.cargo/bin:/home/chetan/.local/bin:/home/chetan/.npm-global/bin:/home/chetan/.local/bin:/home/chetan/bin:/usr/local/bin:/usr/bin:/bin)
+/bin/rm -f  -r sensor_monitor_qnx  *.pinfo *.o *.err *.map mapfile *.sym *.i *.dep  *.gcno *.gcda  
+make[3]: Leaving directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/aarch64/o.le'
+make[2]: Leaving directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/aarch64'
+make  -Cx86_64 -fMakefile clean
+make[2]: Entering directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/x86_64'
+make -j 1 -Co -fMakefile clean
+make[3]: Entering directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/x86_64/o'
+which: no x86_64-unknown-linux-gnu-gcc in (/home/chetan/qnx800/host/linux/x86_64/usr/bin:/home/chetan/qnx800/host/common/bin:/home/chetan/.gemini/antigravity-cli/bin:/home/chetan/.local/bin:/home/chetan/.opencode/bin:/usr/lib/jvm/java-25-openjdk/bin:/home/chetan/.openfang/bin:/home/chetan/.local/bin:/home/chetan/.qwenpaw/bin:/home/chetan/placement_prep/01_DSA:/home/chetan/.cargo/bin:/home/chetan/.local/bin:/home/chetan/.npm-global/bin:/home/chetan/.local/bin:/home/chetan/.local/bin:/home/chetan/.opencode/bin:/usr/lib/jvm/java-25-openjdk/bin:/home/chetan/.openfang/bin:/home/chetan/.local/bin:/home/chetan/.qwenpaw/bin:/home/chetan/.local/share/pnpm/bin:/home/chetan/.sdkman/candidates/maven/current/bin:/home/chetan/.sdkman/candidates/gradle/current/bin:/home/chetan/placement_prep/01_DSA:/home/chetan/.cargo/bin:/home/chetan/.local/bin:/home/chetan/.npm-global/bin:/home/chetan/.local/bin:/home/chetan/bin:/usr/local/bin:/usr/bin:/bin)
+/bin/rm -f  -r sensor_monitor_qnx  *.pinfo *.o *.err *.map mapfile *.sym *.i *.dep  *.gcno *.gcda  
+make[3]: Leaving directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/x86_64/o'
+make[2]: Leaving directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/x86_64'
+make[1]: Leaving directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto'
+make: Leaving directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build'
+make: Entering directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build'
+make  -Cnto -fMakefile 
+make[1]: Entering directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto'
+make  -Caarch64 -fMakefile  
+make[2]: Entering directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/aarch64'
+make -j 1 -Co.le -fMakefile 
+make[3]: Entering directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/aarch64/o.le'
+which: no x86_64-unknown-linux-gnu-gcc in (/home/chetan/qnx800/host/linux/x86_64/usr/bin:/home/chetan/qnx800/host/common/bin:/home/chetan/.gemini/antigravity-cli/bin:/home/chetan/.local/bin:/home/chetan/.opencode/bin:/usr/lib/jvm/java-25-openjdk/bin:/home/chetan/.openfang/bin:/home/chetan/.local/bin:/home/chetan/.qwenpaw/bin:/home/chetan/placement_prep/01_DSA:/home/chetan/.cargo/bin:/home/chetan/.local/bin:/home/chetan/.npm-global/bin:/home/chetan/.local/bin:/home/chetan/.local/bin:/home/chetan/.opencode/bin:/usr/lib/jvm/java-25-openjdk/bin:/home/chetan/.openfang/bin:/home/chetan/.local/bin:/home/chetan/.qwenpaw/bin:/home/chetan/.local/share/pnpm/bin:/home/chetan/.sdkman/candidates/maven/current/bin:/home/chetan/.sdkman/candidates/gradle/current/bin:/home/chetan/placement_prep/01_DSA:/home/chetan/.cargo/bin:/home/chetan/.local/bin:/home/chetan/.npm-global/bin:/home/chetan/.local/bin:/home/chetan/bin:/usr/local/bin:/usr/bin:/bin)
+/home/chetan/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -c -O2  -Wc,-Wall -Wall -D_QNX_SOURCE -DNDEBUG   -I. -I/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/aarch64/o.le -I/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/aarch64 -I/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto -I/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build -I/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/../../qnx -I/home/chetan/qnx800/target/qnx/usr/include    -EL    -DVARIANT_le -DBUILDENV_qss    -Wc,-MT,sensor_monitor_qnx.o -Wc,-MMD -Wc,-MP -Wc,-MF,sensor_monitor_qnx.dep /home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/../../qnx/sensor_monitor_qnx.c 
+/bin/rm -f  /home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/aarch64/o.le/sensor_monitor_qnx
+/home/chetan/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntoaarch64 -Wl,--no-keep-memory      -o /home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/aarch64/o.le/sensor_monitor_qnx    sensor_monitor_qnx.o  -L. -L/home/chetan/qnx800/target/qnx/aarch64le/lib -L/home/chetan/qnx800/target/qnx/aarch64le/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,/home/chetan/qnx800/target/qnx/aarch64le/lib -Wl,--rpath-link,/home/chetan/qnx800/target/qnx/aarch64le/usr/lib      -lslog2   -EL     
+/home/chetan/qnx800/host/linux/x86_64/usr/bin/usemsg -s __USAGENTO -s __USAGE -iVERSION -iTAGID -iDESCRIPTION -f sensor_monitor_qnx.pinfo /home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/aarch64/o.le/sensor_monitor_qnx  
+make[3]: Leaving directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/aarch64/o.le'
+make[2]: Leaving directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/aarch64'
+make  -Cx86_64 -fMakefile 
+make[2]: Entering directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/x86_64'
+make -j 1 -Co -fMakefile 
+make[3]: Entering directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/x86_64/o'
+which: no x86_64-unknown-linux-gnu-gcc in (/home/chetan/qnx800/host/linux/x86_64/usr/bin:/home/chetan/qnx800/host/common/bin:/home/chetan/.gemini/antigravity-cli/bin:/home/chetan/.local/bin:/home/chetan/.opencode/bin:/usr/lib/jvm/java-25-openjdk/bin:/home/chetan/.openfang/bin:/home/chetan/.local/bin:/home/chetan/.qwenpaw/bin:/home/chetan/placement_prep/01_DSA:/home/chetan/.cargo/bin:/home/chetan/.local/bin:/home/chetan/.npm-global/bin:/home/chetan/.local/bin:/home/chetan/.local/bin:/home/chetan/.opencode/bin:/usr/lib/jvm/java-25-openjdk/bin:/home/chetan/.openfang/bin:/home/chetan/.local/bin:/home/chetan/.qwenpaw/bin:/home/chetan/.local/share/pnpm/bin:/home/chetan/.sdkman/candidates/maven/current/bin:/home/chetan/.sdkman/candidates/gradle/current/bin:/home/chetan/placement_prep/01_DSA:/home/chetan/.cargo/bin:/home/chetan/.local/bin:/home/chetan/.npm-global/bin:/home/chetan/.local/bin:/home/chetan/bin:/usr/local/bin:/usr/bin:/bin)
+/home/chetan/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -c -Wc,-Wall  -O2  -Wall -D_QNX_SOURCE -DNDEBUG   -I. -I/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/x86_64/o -I/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/x86_64 -I/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto -I/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build -I/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/../../qnx -I/home/chetan/qnx800/target/qnx/usr/include     -DBUILDENV_qss    -Wc,-MT,sensor_monitor_qnx.o -Wc,-MMD -Wc,-MP -Wc,-MF,sensor_monitor_qnx.dep /home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/../../qnx/sensor_monitor_qnx.c 
+/bin/rm -f  /home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/x86_64/o/sensor_monitor_qnx
+/home/chetan/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64      -o /home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/x86_64/o/sensor_monitor_qnx    sensor_monitor_qnx.o  -L. -L/home/chetan/qnx800/target/qnx/x86_64/lib -L/home/chetan/qnx800/target/qnx/x86_64/usr/lib -Wl,--rpath-link,. -Wl,--rpath-link,/home/chetan/qnx800/target/qnx/x86_64/lib -Wl,--rpath-link,/home/chetan/qnx800/target/qnx/x86_64/usr/lib      -lslog2     
+/home/chetan/qnx800/host/linux/x86_64/usr/bin/usemsg -s __USAGENTO -s __USAGE -iVERSION -iTAGID -iDESCRIPTION -f sensor_monitor_qnx.pinfo /home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/x86_64/o/sensor_monitor_qnx  
+make[3]: Leaving directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/x86_64/o'
+make[2]: Leaving directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto/x86_64'
+make[1]: Leaving directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build/nto'
+make: Leaving directory '/home/chetan/qnx-port-doctor/examples/sensor_monitor/qnx-build/build'
+examples/sensor_monitor/qnx-build/build/nto/aarch64/o.le/sensor_monitor_qnx: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=1f467d70bde0c0477cd7af278ee2d51d, with debug_info, not stripped
+examples/sensor_monitor/qnx-build/build/nto/x86_64/o/sensor_monitor_qnx:     ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=d709c3a555c9f3064da0889dbfe04fde, with debug_info, not stripped
+
+=== 6. QEMU VM deploy and run ===
+VM IP: 192.168.122.185
+Warning: Permanently added '192.168.122.185' (ED25519) to the list of known hosts.
+Warning: Permanently added '192.168.122.185' (ED25519) to the list of known hosts.
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+--- pidin -p sensor_monitor_qnx ---
+Warning: Permanently added '192.168.122.185' (ED25519) to the list of known hosts.
+     pid tid name                         prio STATE          Blocked                     
+ 1073173   1 tmp/sensor_monitor_qnx        10r RECEIVE        1                           
+ 1073173   2 tmp/sensor_monitor_qnx        10r SIGWAITINFO                                
+ 1073173   3 tmp/sensor_monitor_qnx        10r NANOSLEEP                                  
+--- pidin -p sensor_monitor_qnx threads ---
+Warning: Permanently added '192.168.122.185' (ED25519) to the list of known hosts.
+     pid tid name                         thread name          STATE          Blocked                     
+ 1073173   1 tmp/sensor_monitor_qnx       sensor-mon           RECEIVE        1                           
+ 1073173   2 tmp/sensor_monitor_qnx       sig-forward          SIGWAITINFO                                
+ 1073173   3 tmp/sensor_monitor_qnx       calibrator           NANOSLEEP                                  
+--- /tmp/sensor_monitor_qnx 20 ---
+Warning: Permanently added '192.168.122.185' (ED25519) to the list of known hosts.
+sensor_monitor (QNX 8.0): channel 1, timer pulse every 100 ms, 2 CPU(s)
+tick   1  temp=20.1 C  (uncalibrated)
+tick   2  temp=20.2 C  (uncalibrated)
+tick   3  temp=20.3 C  (uncalibrated)
+tick   4  temp=20.4 C  (uncalibrated)
+tick   5  temp=20.5 C  (uncalibrated)
+tick   6  temp=20.6 C  (uncalibrated)
+tick   7  temp=20.7 C  (uncalibrated)
+tick   8  temp=20.8 C  (uncalibrated)
+tick   9  temp=20.9 C  (uncalibrated)
+tick  10  temp=21.0 C  (uncalibrated)
+  [health] threads=3 cpu_time=0 ms cpus=2
+  [event] calibration complete
+tick  11  temp=21.1 C
+tick  12  temp=21.2 C
+tick  13  temp=21.3 C
+tick  14  temp=21.4 C
+tick  15  temp=21.5 C
+tick  16  temp=21.6 C
+tick  17  temp=21.7 C
+tick  18  temp=21.8 C
+tick  19  temp=21.9 C
+tick  20  temp=22.0 C
+  [health] threads=3 cpu_time=1 ms cpus=2
+done after 20 ticks
+--- slog2info -b sensor_monitor_qnx | tail -n 10 ---
+Warning: Permanently added '192.168.122.185' (ED25519) to the list of known hosts.
+Dec 07 10:44:31.790     sensor_monitor_qnx.1073173               sensor*     0  sensor_monitor started, chid=1
+Dec 07 10:44:32.791     sensor_monitor_qnx.1073173               sensor      0  tick=10 threads=3
+Dec 07 10:44:32.791     sensor_monitor_qnx.1073173               sensor      0  calibration complete
+Dec 07 10:44:33.791     sensor_monitor_qnx.1073173               sensor      0  tick=20 threads=3
+Dec 07 10:44:33.791     sensor_monitor_qnx.1073173               sensor      0  done after 20 ticks
+
+=== 7. Re-scan port ===
+qnx-port-doctor 0.1.0  target: QNX OS 8.0 (SDP 8.0)
+
+No Linux-only constructs found. This code looks ready for qcc.
+
+1 files scanned (1 source, 0 build) | 0 errors, 0 warnings, 0 info | QNX readiness 100/100

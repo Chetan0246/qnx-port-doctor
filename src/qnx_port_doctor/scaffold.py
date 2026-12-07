@@ -59,6 +59,7 @@ endif()
 set(CMAKE_SYSTEM_NAME QNX)
 set(CMAKE_SYSTEM_VERSION 8.0.0)
 set(CMAKE_SYSTEM_PROCESSOR {proc})
+set(QNX TRUE)
 
 set(QNX_HOST   "$ENV{{QNX_HOST}}")
 set(QNX_TARGET "$ENV{{QNX_TARGET}}")
@@ -85,7 +86,7 @@ add_compile_definitions(_QNX_SOURCE)
 def cmakelists(name: str, sources: Sequence[str], libs: Sequence[str], lang_cxx: bool) -> str:
     srcs = "\n".join("  " + s for s in sources)
     langs = "C CXX" if lang_cxx else "C"
-    libline = ("\nif(QNX)\n  target_link_libraries(%s PRIVATE %s)\nendif()\n" % (name, " ".join(libs))) if libs else ""
+    libline = ("\nif(QNX OR QNXNTO)\n  target_link_libraries(%s PRIVATE %s)\nendif()\n" % (name, " ".join(libs))) if libs else ""
     return HEADER + f"""cmake_minimum_required(VERSION 3.16)
 project({name} LANGUAGES {langs})
 
@@ -109,9 +110,10 @@ include $(QCONFIG)
 
 {HEADER.strip()}
 NAME={name}
+USEFILE=
 INSTALLDIR=usr/bin
 define PINFO
-PINFO DESCRIPTION={name} (built by the QNX recursive make system)
+PINFO DESCRIPTION={name} - QNX recursive make build
 endef
 
 # Sources live outside this tree:
