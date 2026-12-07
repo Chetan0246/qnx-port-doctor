@@ -12,8 +12,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python: ["3.9", "3.12", "3.13"]
+        python: ["3.10", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,7 +43,7 @@ jobs:
       - run: qnx-port-doctor scan examples/sensor_monitor/qnx --fail-on warning
       # Demo: publish the Linux sample's findings to GitHub code scanning.
       - run: qnx-port-doctor scan examples/sensor_monitor/linux -f sarif -o linux.sarif --fail-on never
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: linux.sarif
           category: qnx-port-doctor-demo

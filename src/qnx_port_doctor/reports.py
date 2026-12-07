@@ -192,7 +192,7 @@ def to_sarif(res: ScanResult, base: str | None = None) -> str:
             "helpUri": r.help_uri,
             "help": {"text": r.qnx, "markdown": "**QNX 8.0:** %s\n\nDocs: %s" % (r.qnx, ", ".join(r.docs))},
             "defaultConfiguration": {"level": SARIF_LEVEL[r.severity]},
-            "properties": {"tags": ["qnx", "portability"] + list(r.tags), "category": r.category},
+            "properties": {"tags": list(dict.fromkeys(["qnx", "portability"] + list(r.tags))), "category": r.category},
         })
     results = []
     for f in res.findings:

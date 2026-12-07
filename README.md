@@ -2,7 +2,7 @@
 
 **Find the Linux-only code that blocks a QNX OS 8.0 port, get the QNX equivalent for every line, and generate a working `qcc` build in one command.**
 
-`qnx-port-doctor` is a host tool (Python 3.9+, no dependencies) for the *Developer Tooling & Host Tools* category of the QNX Global Hackathon. It targets **QNX SDP 8.0 / QNX OS 8.0** and is checked against a sample program that is ported by hand and built with `qcc` for **x86_64 and aarch64le QEMU targets**.
+`qnx-port-doctor` is a host tool (Python 3.10+, no dependencies) for the *Developer Tooling & Host Tools* category of the QNX Global Hackathon. It targets **QNX SDP 8.0 / QNX OS 8.0** and is checked against a sample program that is ported by hand and built with `qcc` for **x86_64 and aarch64le QEMU targets**.
 
 ```
 $ qnx-port-doctor scan examples/sensor_monitor/linux

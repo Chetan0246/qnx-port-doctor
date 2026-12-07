@@ -9,7 +9,7 @@ description = "Find Linux-only APIs in C/C++ code, map them to QNX OS 8.0 equiva
 readme = "README.md"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Chetan Moorthy" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 keywords = ["qnx", "porting", "embedded", "rtos", "static-analysis", "sarif", "qcc"]
 classifiers = [
   "Programming Language :: Python :: 3",
