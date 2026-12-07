@@ -3,7 +3,7 @@
 - **Category:** Developer Tooling & Host Tools
 - **Entrant:** Chetan Moorthy (solo)
 - **Repository:** https://github.com/Chetan0246/qnx-port-doctor (Apache-2.0)
-- **Video:** https://youtu.be/REPLACE_ME (public, under 3:00)
+- **Video:** https://youtu.be/UTbOOHefvio (public, under 3:00)
 - **QNX version / target / toolchain:** QNX SDP 8.0 (QNX OS 8.0, `x86pc x86_64`) · QEMU VM created with `mkqnximage --type=qemu --arch=x86_64` (x86_64 built and executed on QEMU; aarch64le also cross-compiled) · `qcc`/`q++` (GCC 12.2.0) with targets `gcc_ntox86_64` and `gcc_ntoaarch64le`
 - **New work:** created from scratch during the Submission Period (November 2026).
 
